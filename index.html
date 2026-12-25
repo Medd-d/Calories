@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suivi calories</title>
+<meta name="theme-color" content="#0e0e0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Calories">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0e0e;--card:#1c1c1c;--ink:#f5f2ed;--mut:#888;--line:rgba(255,255,255,.1);--yel:#c8f04a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",-apple-system,system-ui,sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+header{border-bottom:1px solid var(--line);padding:calc(26px + env(safe-area-inset-top)) 0 20px}
+h1{font:400 clamp(34px,8vw,52px)/1 "Bebas Neue",Impact,"Arial Narrow",sans-serif;color:var(--yel)}
+header p{margin-top:6px;color:var(--mut);font-size:15px}
+.tabs{display:flex;gap:8px;padding:12px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+.tab{flex:1;padding:12px 6px;border:2px solid #3a3a3a;background:transparent;color:var(--ink);font:400 20px "Bebas Neue",Impact,"Arial Narrow",sans-serif;cursor:pointer}
+.tab.on{background:var(--yel);border-color:var(--yel);color:#0e0e0e}
+.box{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin-bottom:12px;font-size:15px}
+.box b{font:400 22px "Bebas Neue",Impact,sans-serif;display:block;color:var(--yel)}
+.row{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:14px 16px 16px;margin-bottom:8px;cursor:pointer;font:inherit;overflow:hidden}
+.row.td{border-color:var(--yel)}
+.rn{font:400 24px "Bebas Neue",Impact,sans-serif}
+.rd{color:var(--mut);font-size:14px}
+.rk{font:400 24px "Bebas Neue",Impact,sans-serif;color:var(--yel)}
+.row i{position:absolute;left:0;bottom:0;height:4px;background:var(--yel)}
+.cm{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cm b{font:400 28px "Bebas Neue",Impact,sans-serif;text-transform:capitalize}
+.cm button{width:46px;height:42px;border:2px solid #3a3a3a;background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wd{text-align:center;color:var(--mut);font-size:13px;padding:4px 0}
+.c{aspect-ratio:1/1.15;background:var(--card);border:1px solid var(--line);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 2px;font:inherit;cursor:pointer;min-width:0}
+.c.e{visibility:hidden}
+.c .dn{font-size:14px;font-weight:600}
+.c .jn{font:400 15px "Bebas Neue",Impact,sans-serif;color:var(--yel)}
+.c .ck{font-size:11px;color:var(--mut)}
+.c.ok{background:var(--yel);color:#0e0e0e}.c.ok .jn,.c.ok .ck{color:#0e0e0e}
+.c.td{border:2px solid var(--yel)}
+label.f{display:block;margin:12px 0 6px;color:var(--mut);font-size:14px}
+input,textarea{width:100%;background:var(--bg);color:var(--ink);border:2px solid #3a3a3a;padding:12px;font:16px "DM Sans",system-ui,sans-serif;border-radius:0}
+textarea{height:110px;font-size:13px}
+.btn{background:var(--yel);color:#0e0e0e;border:none;padding:11px 18px;font:400 21px "Bebas Neue",Impact,sans-serif;cursor:pointer}
+.ghost{background:transparent;color:var(--ink);border:2px solid #3a3a3a}
+.bs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sh{background:var(--card);border-top:3px solid var(--yel);width:100%;max-width:720px;max-height:88vh;overflow:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.sh h2{font:400 30px/1.1 "Bebas Neue",Impact,sans-serif}
+.tt{margin:6px 0 12px;color:var(--mut)}
+.tt strong{color:var(--yel);font:400 28px "Bebas Neue",Impact,sans-serif}
+.en{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.en button{background:none;border:none;color:var(--mut);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer}
+.add{display:flex;gap:8px;margin-top:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Suivi calories</h1><p id="sub"></p></div></header>
+<div class="wrap">
+<div class="tabs" id="tabs"></div>
+<div id="app"></div>
+</div>
+<div id="ov"></div>
+<script>
+var KEY="kcal-v1",D={start:"",goal:2800,e:{}};
+try{var raw=localStorage.getItem(KEY);if(raw)D=Object.assign(D,JSON.parse(raw))}catch(_){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(_){alert("Sauvegarde impossible sur cet appareil.")}}
+var $=function(s){return document.querySelector(s)};
+var pad=function(n){return String(n).padStart(2,"0")};
+var key=function(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+var parse=function(k){var a=k.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])};
+var utc=function(k){var a=k.split("-").map(Number);return Date.UTC(a[0],a[1]-1,a[2])};
+var dayN=function(k){return D.start?Math.round((utc(k)-utc(D.start))/864e5)+1:0};
+var tot=function(k){return(D.e[k]||[]).reduce(function(a,b){return a+b},0)};
+var fr=function(k){return parse(k).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"long"})};
+var tab="days",view=new Date(),open=null;
+
+function days(){
+  if(!D.start)return '<div class="box"><b>Choisis ton jour 1</b>Va dans Réglages et indique la date de départ de ta prise de masse.</div>';
+  var today=key(new Date()),n=dayN(today);
+  if(n<1)return '<div class="box"><b>Ça commence bientôt</b>Ton jour 1 est le '+fr(D.start)+'.</div>';
+  var s=parse(D.start),sum=0,cnt=0,h="";
+  for(var i=0;i<7;i++){var t=tot(key(new Date(parse(today).getFullYear(),parse(today).getMonth(),parse(today).getDate()-i)));if(t){sum+=t;cnt++}}
+  h+='<div class="box"><b>Aujourd\'hui : '+tot(today)+' / '+D.goal+' kcal</b>Moyenne sur 7 jours : '+(cnt?Math.round(sum/cnt)+' kcal':'pas encore de données')+'.</div>';
+  for(var d=n;d>=1;d--){
+    var k=key(new Date(s.getFullYear(),s.getMonth(),s.getDate()+d-1)),t=tot(k);
+    h+='<button class="row'+(k===today?' td':'')+'" data-d="'+k+'"><span class="rn">Jour '+d+'</span><span class="rd">'+fr(k)+'</span><span class="rk">'+(t?t+' kcal':'—')+'</span>'+(t?'<i style="width:'+Math.min(100,t/D.goal*100)+'%"></i>':'')+'</button>';
+  }
+  return h;
+}
+function cal(){
+  var y=view.getFullYear(),m=view.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),today=key(new Date());
+  var h='<div class="cm"><button data-nav="-1" aria-label="Mois précédent">‹</button><b>'+new Date(y,m,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"})+'</b><button data-nav="1" aria-label="Mois suivant">›</button></div><div class="g">';
+  "LMMJVSD".split("").forEach(function(l){h+='<div class="wd">'+l+'</div>'});
+  for(var i=0;i<off;i++)h+='<div class="c e"></div>';
+  for(var d=1;d<=nd;d++){
+    var k=key(new Date(y,m,d)),n=dayN(k),t=tot(k);
+    h+='<button class="c'+(t&&t>=D.goal?' ok':'')+(k===today?' td':'')+'" data-d="'+k+'"><span class="dn">'+d+'</span><span class="jn">'+(n>=1?'J'+n:'&nbsp;')+'</span><span class="ck">'+(t||'&nbsp;')+'</span></button>';
+  }
+  return h+'</div><p class="tt" style="margin-top:12px">Case verte : objectif atteint. Touche un jour pour le remplir.</p>';
+}
+function sett(){
+  return '<label class="f" for="st">Date du jour 1</label><input id="st" type="date" value="'+D.start+'">'+
+  '<label class="f" for="gl">Objectif par jour (kcal)</label><input id="gl" type="number" inputmode="numeric" value="'+D.goal+'">'+
+  '<label class="f" for="bk">Sauvegarde : copie ce texte pour garder tes données, ou colle-en un autre pour les restaurer.</label><textarea id="bk">'+JSON.stringify(D)+'</textarea>'+
+  '<div class="bs"><button class="btn" id="cp">Copier</button><button class="btn ghost" id="imp">Restaurer</button></div>';
+}
+function render(){
+  $("#tabs").innerHTML=[["days","Jours"],["cal","Calendrier"],["set","Réglages"]].map(function(x){return '<button class="tab'+(tab===x[0]?' on':'')+'" data-tab="'+x[0]+'">'+x[1]+'</button>'}).join("");
+  $("#app").innerHTML=tab==="days"?days():tab==="cal"?cal():sett();
+  var n=dayN(key(new Date()));
+  $("#sub").textContent=n>=1?"Jour "+n+", "+fr(key(new Date())):(D.start?"Jour 1 le "+fr(D.start):"Choisis ta date de départ dans Réglages");
+  renderOv();
+}
+function renderOv(){
+  if(!open){$("#ov").innerHTML="";return}
+  var l=D.e[open]||[],n=dayN(open);
+  $("#ov").innerHTML='<div class="ov" data-close="1"><div class="sh"><h2>'+(n>=1?'Jour '+n+', ':'')+fr(open)+'</h2><p class="tt">Total : <strong>'+tot(open)+'</strong> / '+D.goal+' kcal</p>'+
+  (l.length?l.map(function(v,i){return '<div class="en"><span>'+v+' kcal</span><button data-del="'+i+'">Supprimer</button></div>'}).join(""):'<p class="tt">Rien d\'ajouté pour ce jour.</p>')+
+  '<div class="add"><input id="in" type="number" inputmode="numeric" placeholder="Calories du repas"><button class="btn" id="add">Ajouter</button></div><div class="bs"><button class="btn ghost" data-close="1">Fermer</button></div></div></div>';
+}
+function add(){
+  var i=$("#in"),v=parseInt(i.value,10);
+  if(!v||v<1)return;
+  (D.e[open]=D.e[open]||[]).push(v);save();render();var f=$("#in");if(f)f.focus();
+}
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.closest(".sh")&&!t.closest("button")&&!t.closest("input"))return;
+  var b=t.closest("[data-tab],[data-d],[data-nav],[data-del],[data-close],#add,#cp,#imp");
+  if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;render()}
+  else if(b.dataset.nav){view=new Date(view.getFullYear(),view.getMonth()+Number(b.dataset.nav),1);render()}
+  else if(b.dataset.del!==undefined){D.e[open].splice(Number(b.dataset.del),1);if(!D.e[open].length)delete D.e[open];save();render()}
+  else if(b.dataset.close){if(b.classList.contains("ov")&&t!==b)return;open=null;render()}
+  else if(b.dataset.d){open=b.dataset.d;render();var f=$("#in");if(f)f.focus()}
+  else if(b.id==="add")add();
+  else if(b.id==="cp"){var a=$("#bk");a.select();try{navigator.clipboard.writeText(a.value)}catch(_){document.execCommand("copy")}b.textContent="Copié"}
+  else if(b.id==="imp"){try{var o=JSON.parse($("#bk").value);if(!o||typeof o.e!=="object")throw 0;if(confirm("Remplacer tes données actuelles par cette sauvegarde ?")){D={start:o.start||"",goal:Number(o.goal)||2800,e:o.e};save();render()}}catch(_){alert("Ce texte n'est pas une sauvegarde valide.")}}
+});
+document.addEventListener("change",function(e){
+  if(e.target.id==="st"){D.start=e.target.value;save();$("#sub").textContent="Date de départ enregistrée"}
+  if(e.target.id==="gl"){D.goal=Number(e.target.value)||2800;save()}
+});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="in")add()});
+render();
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+</script>
+</body>
+</html>
